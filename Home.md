@@ -199,22 +199,129 @@ NotificadorFactory --> Notificador
 * Separación clara de responsabilidades.
 
 
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><p>JAJA sí, quedó roto el Markdown 💀 — tranqui, te lo dejo <strong>perfecto, limpio y listo para pegar en la Wiki (GitHub/Markdown real)</strong>:</p><hr><h1>🧩 Taller 02: Strangler Pattern</h1><h2>Migración híbrida de monolito a microservicios</h2><p>A continuación se presenta la implementación del <strong>Strangler Pattern</strong> aplicada a un sistema monolítico desarrollado en Django.</p><hr><h2>1️⃣ Matriz de Decisión</h2><p>Se analizaron tres funcionalidades principales del sistema para evaluar su posible migración a microservicios:</p>
-Funcionalidad | Frecuencia de Cambio | Consumo de Recursos | Acoplamiento
--- | -- | -- | --
-Gestión de Reservas | Alta | Alto | Alto
-Gestión de Pagos | Media | Medio | Medio
-Notificaciones | Baja - Media | Bajo - Medio | Bajo
 
-<h3>✅ Justificación</h3><p>Se seleccionó el <strong>servicio de notificaciones</strong> como candidato a microservicio debido a:</p><ul><li><p>Bajo acoplamiento con el sistema principal</p></li><li><p>No afecta la lógica transaccional crítica</p></li><li><p>Permite escalabilidad independiente</p></li><li><p>Reduce carga sobre el monolito</p></li></ul><hr><h2>2️⃣ Microservicio en Flask</h2><p>Se implementó un microservicio independiente en Flask que expone endpoints REST en formato JSON.</p><h3>Características:</h3><ul><li><p>API REST</p></li><li><p>Validación de datos</p></li><li><p>Manejo de errores HTTP (400, 500)</p></li><li><p>Respuestas estructuradas</p></li></ul><h3>Ejemplo de endpoint:</h3><pre><code class="language-bash">POST /api/v2/notificaciones/send
-</code></pre><hr><h2>3️⃣ Contenedorización (Docker)</h2><p>Se configuraron contenedores independientes para cada componente:</p><ul><li><p>Monolito Django</p></li><li><p>Microservicio Flask</p></li><li><p>Base de datos PostgreSQL</p></li></ul><h3>docker-compose incluye:</h3><ul><li><p>Orquestación de servicios</p></li><li><p>Variables de entorno</p></li><li><p>Red interna entre contenedores</p></li></ul><hr><h2>4️⃣ Orquestación con Nginx</h2><p>Se implementó Nginx como <strong>API Gateway (Strangler Facade)</strong> para enrutar el tráfico:</p><ul><li><p><code inline="">/api/v1/</code> → Monolito Django</p></li><li><p><code inline="">/api/v2/notificaciones/</code> → Microservicio Flask</p></li><li><p><code inline="">/</code> → Django (por defecto)</p></li></ul><p>Esto permite la coexistencia entre ambas arquitecturas.</p><hr><h2>5️⃣ Explicación de la Arquitectura</h2><h3>🧠 Aplicación del Strangler Pattern</h3><p>El patrón se implementa mediante:</p><ol><li><p>Mantener el sistema monolítico funcionando</p></li><li><p>Extraer una funcionalidad específica</p></li><li><p>Redirigir tráfico hacia el nuevo servicio</p></li><li><p>Reemplazar progresivamente el monolito</p></li></ol><hr><h3>🔗 Convivencia de sistemas</h3><ul><li><p>El cliente consume una única entrada (Nginx)</p></li><li><p>Nginx enruta solicitudes según la URL</p></li><li><p>Django y Flask funcionan de forma independiente</p></li><li><p>Comunicación interna vía HTTP (JSON)</p></li></ul><hr><h3>🚀 Problemas que se solucionan</h3><ul><li><p><strong>Escalabilidad:</strong> cada servicio puede escalar de forma independiente</p></li><li><p><strong>Aislamiento de fallos:</strong> errores en notificaciones no afectan reservas</p></li><li><p><strong>Flexibilidad tecnológica:</strong> uso de Flask para servicios ligeros</p></li><li><p><strong>Reducción de deuda técnica</strong></p></li></ul><hr><h2>🏗️ Diagrama de Arquitectura</h2><pre><code class="language-mermaid">graph TD
-    Client --&gt; Nginx
-    Nginx --&gt; Django
-    Nginx --&gt; Flask
-    Django --&gt; DB
-    Flask --&gt; DB
-</code></pre><hr><h2>✅ Conclusión</h2><p>La implementación del <strong>Strangler Pattern</strong> permitió:</p><ul><li><p>Migrar una funcionalidad sin afectar el sistema existente</p></li><li><p>Introducir microservicios de forma progresiva</p></li><li><p>Mejorar la escalabilidad y mantenibilidad del sistema</p></li></ul><hr><p>Ahora sí:<br>✔ tabla bien renderizada<br>✔ mermaid funcional<br>✔ formato limpio para GitHub</p><hr><p>Si quieres subir esto a otro nivel (lo que haría que el profe diga “uff”):</p><p>👉 te agrego <strong>diagrama más pro (con labels y flujos)</strong><br>👉 o una <strong>explicación más técnica tipo arquitectura enterprise</strong></p></body></html><!--EndFragment-->
-</body>
-</html>
+# Taller 02: Strangler Pattern  
+## Migración híbrida de monolito a microservicios  
+
+A continuación se presenta la implementación del **Strangler Pattern** aplicada a un sistema monolítico desarrollado en Django.
+
+---
+
+## 1. Matriz de Decisión  
+
+Se analizaron tres funcionalidades principales del sistema para evaluar su posible migración a microservicios:
+
+| Funcionalidad        | Frecuencia de Cambio | Consumo de Recursos | Acoplamiento |
+|---------------------|---------------------|---------------------|--------------|
+| Gestión de Reservas | Alta                | Alto                | Alto         |
+| Gestión de Pagos    | Media               | Medio               | Medio        |
+| Notificaciones      | Baja - Media        | Bajo - Medio        | Bajo         |
+
+### Justificación  
+
+Se seleccionó el **servicio de notificaciones** como candidato a microservicio debido a:
+
+- Bajo acoplamiento con el sistema principal  
+- No afecta la lógica transaccional crítica  
+- Permite escalabilidad independiente  
+- Reduce carga sobre el monolito  
+
+---
+
+## 2. Microservicio en Flask  
+
+Se implementó un microservicio independiente en Flask que expone endpoints REST en formato JSON.
+
+**Características:**
+
+- API REST  
+- Validación de datos  
+- Manejo de errores HTTP (400, 500)  
+- Respuestas estructuradas  
+
+**Ejemplo de endpoint:**
+
+```bash
+POST /api/v2/notificaciones/send
+```
+
+---
+
+## 3. Contenedorización (Docker)  
+
+Se configuraron contenedores independientes para cada componente:
+
+- Monolito Django  
+- Microservicio Flask  
+- Base de datos PostgreSQL  
+
+**docker-compose incluye:**
+
+- Orquestación de servicios  
+- Variables de entorno  
+- Red interna entre contenedores  
+
+---
+
+## 4. Orquestación con Nginx  
+
+Se implementó Nginx como **API Gateway (Strangler Facade)** para enrutar el tráfico:
+
+- `/api/v1/` → Monolito Django  
+- `/api/v2/notificaciones/` → Microservicio Flask  
+- `/` → Django (por defecto)  
+
+Esto permite la coexistencia entre ambas arquitecturas.
+
+---
+
+## 5. Explicación de la Arquitectura  
+
+### Aplicación del Strangler Pattern  
+
+El patrón se implementa mediante:
+
+1. Mantener el sistema monolítico funcionando  
+2. Extraer una funcionalidad específica  
+3. Redirigir tráfico hacia el nuevo servicio  
+4. Reemplazar progresivamente el monolito  
+
+---
+
+### Convivencia de sistemas  
+
+- El cliente consume una única entrada (Nginx)  
+- Nginx enruta solicitudes según la URL  
+- Django y Flask funcionan de forma independiente  
+- Comunicación interna vía HTTP (JSON)  
+
+---
+
+### Problemas que se solucionan  
+
+- Escalabilidad: cada servicio puede escalar de forma independiente  
+- Aislamiento de fallos: errores en notificaciones no afectan reservas  
+- Flexibilidad tecnológica: uso de Flask para servicios ligeros  
+- Reducción de deuda técnica  
+
+---
+
+## 6. Diagrama de Arquitectura  
+
+```
+Cliente → Nginx → Django
+               → Flask
+
+Django → Base de datos
+Flask → Base de datos
+```
+
+---
+
+## Conclusión  
+
+La implementación del **Strangler Pattern** permitió:
+
+- Migrar una funcionalidad sin afectar el sistema existente  
+- Introducir microservicios de forma progresiva  
+- Mejorar la escalabilidad y mantenibilidad del sistema  
